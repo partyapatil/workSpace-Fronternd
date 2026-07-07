@@ -42,9 +42,11 @@ api.interceptors.response.use(
       processQueue(null);
       return api(originalRequest);
     } catch (refreshError) {
-      processQueue(refreshError);
-      window.location.href = "/login";
-      return Promise.reject(refreshError);
+    //   processQueue(refreshError);
+    //   window.location.href = "/login";
+    //   return Promise.reject(refreshError);
+        console.log("Refresh failed:", refreshError.response?.data);
+
     } finally {
       isRefreshing = false;
     }
