@@ -41,15 +41,13 @@ api.interceptors.response.use(
       await api.post("/auth/refresh");
       processQueue(null);
       return api(originalRequest);
-    } catch (refreshError) {
-    //   processQueue(refreshError);
-    //   window.location.href = "/login";
-    //   return Promise.reject(refreshError);
-        console.log("Refresh failed:", refreshError.response?.data);
-
-    } finally {
-      isRefreshing = false;
-    }
+  } catch (refreshError) {
+  processQueue(refreshError);
+  window.location.href = "/login";
+  return Promise.reject(refreshError);
+} finally {
+  isRefreshing = false;
+}
   }
 );
 
