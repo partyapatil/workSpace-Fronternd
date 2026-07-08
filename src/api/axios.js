@@ -1,8 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-baseURL: import.meta.env.VITE_API_URL,
-  withCredentials: true, // sends/receives httpOnly cookies
+baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",  withCredentials: true, // sends/receives httpOnly cookies
 });
 
 let isRefreshing = false;
@@ -22,10 +21,17 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (originalRequest.url?.includes("/auth/refresh")) {
-      // The refresh call itself failed — no point retrying, session is truly dead.
-      return Promise.reject(error);
-    }
+const skipRefresh = [
+  "/auth/login",
+  "/auth/signup",
+  "/auth/logout",
+  "/auth/refresh",
+  "/auth/me",
+];
+
+if (skipRefresh.some((url) => originalRequest.url?.includes(url))) {
+  return Promise.reject(error);
+}
 
     if (isRefreshing) {
       // A refresh is already in flight — wait for it, then retry this request.
@@ -41,9 +47,8 @@ api.interceptors.response.use(
       await api.post("/auth/refresh");
       processQueue(null);
       return api(originalRequest);
-  } catch (refreshError) {
+    }catch (refreshError) {
   processQueue(refreshError);
-  window.location.href = "/login";
   return Promise.reject(refreshError);
 } finally {
   isRefreshing = false;
