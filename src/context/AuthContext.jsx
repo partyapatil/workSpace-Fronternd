@@ -11,11 +11,11 @@ export function AuthProvider({ children }) {
   // (or gets silently refreshed by the interceptor), this restores the session
   // without the user having to log in again after a page refresh.
   useEffect(() => {
-    // api
-    //   .get("/auth/me")
-    //   .then((res) => setUser(res.data.user))
-    //   .catch(() => setUser(null))
-    //   .finally(() => setLoading(false));
+    api
+      .get("/auth/me")
+      .then((res) => setUser(res.data.user))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
   async function signup(name, email, password) {
